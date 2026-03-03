@@ -11,12 +11,15 @@ import org.junit.Before;
 import org.junit.BeforeClass;
 import praktikum.api.dto.UserRequest;
 import praktikum.api.user.UserSteps;
+import io.restassured.response.Response;
+import static org.apache.http.HttpStatus.SC_OK;
 
 public class BaseTest {
     protected Faker faker;
     protected UserSteps userSteps;
     protected UserRequest testUser;
     protected String accessToken;
+    protected Response response;
 
     @BeforeClass
     public static void setUpBaseClass() {
@@ -33,6 +36,10 @@ public class BaseTest {
     @Before
     @DisplayName("Подготовка тестового юзера")
     public void setUpBase() {
+
+        response = null;      // Страховочное обнуление, необязательно
+        accessToken = null;
+
         faker = new Faker();
         userSteps = new UserSteps();
 
@@ -45,8 +52,9 @@ public class BaseTest {
 
     @After
     @DisplayName("Удаление тестового юзера")
-    public void tearDown() {
-        if (accessToken != null) {
+    public void tearDownBase() {
+        if (response != null && response.statusCode() == SC_OK) {
+            accessToken = response.path("accessToken");
             userSteps.deleteUser(accessToken);
         }
     }

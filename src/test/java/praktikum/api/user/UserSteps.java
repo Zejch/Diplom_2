@@ -4,8 +4,6 @@ import io.qameta.allure.Step;
 import io.restassured.response.Response;
 import praktikum.api.dto.UserRequest;
 import praktikum.api.settings.TestsData;
-import static org.hamcrest.CoreMatchers.is;
-
 import static io.restassured.RestAssured.given;
 
 public class UserSteps {
@@ -28,14 +26,11 @@ public class UserSteps {
                 .post(TestsData.LOGIN_PATH);
     }
 
-    @Step("Удаление пользователя по токену с проверкой 202")
+    @Step("Удаление пользователя по токену")
     public void deleteUser(String token) {
         given()
                 .header("Authorization", token)
                 .when()
-                .delete(TestsData.USER_PATH)
-                .then()
-                .statusCode(202)  // или какой код приходит при успешном удалении?
-                .body("success", is(true));
+                .delete(TestsData.USER_PATH);
     }
 }

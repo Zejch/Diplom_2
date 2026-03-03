@@ -9,8 +9,9 @@ import static praktikum.api.settings.TestsData.ORDERS_PATH;
 
 public class OrderSteps {
 
-    @Step("Создание заказа (авторизован: {token != null})")
+    @Step("Создание заказа (авторизован: {token != null ? 'да' : 'нет'})")
     public Response createOrder(List<String> ingredients, String token) {
+
         OrderRequest orderRequest = new OrderRequest(ingredients);
 
         // Универсальный определитель типа. Вместо RequestSpecification.

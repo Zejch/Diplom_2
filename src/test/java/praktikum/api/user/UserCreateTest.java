@@ -7,21 +7,21 @@ import praktikum.api.settings.BaseTest;
 import praktikum.api.dto.UserRequest;
 import static org.hamcrest.Matchers.*;
 import static praktikum.api.settings.TestsData.*;
+import static org.apache.http.HttpStatus.*;
 
+// Before-создание юзера в этот класс не включен, т.к. здесь тестируется конкретно этот функционал
 public class UserCreateTest extends BaseTest {
 
     @Test
     @DisplayName("Создание уникального пользователя -> 200")
     public void createUniqueUserSuccessTest() {
-        Response response = userSteps.createUser(testUser);
 
+        response = userSteps.createUser(testUser);
         response.then()
-                .statusCode(200)
+                .statusCode(SC_OK)
                 .body("success", is(true))
                 .body("user.email", equalTo(testUser.getEmail().toLowerCase())) // Страховка. Можно убрать, и без нее работает
                 .body("user.name", equalTo(testUser.getName()));
-
-        accessToken = response.path("accessToken");
     }
 
     @Test
@@ -29,14 +29,12 @@ public class UserCreateTest extends BaseTest {
     public void createExistingUserFailureTest() {
 
         // Создаем пользователя первый раз
-        Response firstResponse = userSteps.createUser(testUser);
-        accessToken = firstResponse.path("accessToken");
-
+        response = userSteps.createUser(testUser);
         // Пытаемся создать того же пользователя
         Response secondResponse = userSteps.createUser(testUser);
 
         secondResponse.then()
-                .statusCode(403)
+                .statusCode(SC_FORBIDDEN)
                 .body("success", is(false))
                 .body("message", equalTo(ERROR_USER_EXISTS));
     }
@@ -44,16 +42,16 @@ public class UserCreateTest extends BaseTest {
     @Test
     @DisplayName("Создание пользователя без email -> 403")
     public void createUserWithoutEmailFailureTest() {
+
         UserRequest userWithoutEmail = new UserRequest(
                 null,
                 testUser.getPassword(),
                 testUser.getName()
         );
 
-        Response response = userSteps.createUser(userWithoutEmail);
-
+        response = userSteps.createUser(userWithoutEmail);
         response.then()
-                .statusCode(403)
+                .statusCode(SC_FORBIDDEN)
                 .body("success", is(false))
                 .body("message", equalTo(ERROR_REQUIRED_FIELD));
     }
@@ -61,16 +59,16 @@ public class UserCreateTest extends BaseTest {
     @Test
     @DisplayName("Создание пользователя без пароля -> 403")
     public void createUserWithoutPasswordFailureTest() {
+
         UserRequest userWithoutPassword = new UserRequest(
                 testUser.getEmail(),
                 null,
                 testUser.getName()
         );
 
-        Response response = userSteps.createUser(userWithoutPassword);
-
+        response = userSteps.createUser(userWithoutPassword);
         response.then()
-                .statusCode(403)
+                .statusCode(SC_FORBIDDEN)
                 .body("success", is(false))
                 .body("message", equalTo(ERROR_REQUIRED_FIELD));
     }
@@ -78,16 +76,16 @@ public class UserCreateTest extends BaseTest {
     @Test
     @DisplayName("Создание пользователя без имени -> 403")
     public void createUserWithoutNameFailureTest() {
+
         UserRequest userWithoutName = new UserRequest(
                 testUser.getEmail(),
                 testUser.getPassword(),
                 null
         );
 
-        Response response = userSteps.createUser(userWithoutName);
-
+        response = userSteps.createUser(userWithoutName);
         response.then()
-                .statusCode(403)
+                .statusCode(SC_FORBIDDEN)
                 .body("success", is(false))
                 .body("message", equalTo(ERROR_REQUIRED_FIELD));
     }
